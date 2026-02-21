@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PlanetHack City – Dev Login</title>
+    <meta name="description"
+        content="Developer login tool per ottenere il token di autenticazione PlanetHack City tramite API." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+    <!-- Apply saved theme BEFORE first paint to avoid flash -->
+    <script>
+        (function () {
+            const t = localStorage.getItem('planet-theme');
+            if (t === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+        })();
+    </script>
+</head>
+
+<body>
+    <!-- Animated background -->
+    <div class="bg-canvas" aria-hidden="true">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+        <div class="grid-overlay"></div>
+    </div>
+
+    <main class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo-wrapper">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="20" cy="20" r="18" stroke="url(#grad)" stroke-width="2.5" />
+                        <path d="M20 8 C14 8 10 13 10 18 C10 26 20 34 20 34 C20 34 30 26 30 18 C30 13 26 8 20 8Z"
+                            fill="url(#grad2)" opacity="0.85" />
+                        <circle cx="20" cy="18" r="5" fill="white" opacity="0.9" />
+                        <defs>
+                            <linearGradient id="grad" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#6EE7B7" />
+                                <stop offset="1" stop-color="#3B82F6" />
+                            </linearGradient>
+                            <linearGradient id="grad2" x1="10" y1="8" x2="30" y2="34" gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#6EE7B7" />
+                                <stop offset="1" stop-color="#3B82F6" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <div class="logo-text">
+                    <span class="logo-planet">Planet</span><span class="logo-smart">Smart</span>
+                </div>
+            </div>
+            <div class="header-controls">
+                <div class="badge">Dev Tool · API v3</div>
+                <button id="theme-toggle" class="theme-toggle" aria-label="Cambia tema" title="Cambia tema">
+                    <!-- Moon: visible in light mode -->
+                    <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                    </svg>
+                    <!-- Sun: visible in dark mode -->
+                    <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5" />
+                        <line x1="12" y1="1" x2="12" y2="3" />
+                        <line x1="12" y1="21" x2="12" y2="23" />
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+                        <line x1="1" y1="12" x2="3" y2="12" />
+                        <line x1="21" y1="12" x2="23" y2="12" />
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- Login Card -->
+        <section class="card" id="login-card">
+            <div class="card-inner">
+                <h1 class="card-title">Ottieni il tuo Token</h1>
+                <p class="card-subtitle">Inserisci le credenziali per autenticarti all'API <code>login_api</code></p>
+
+                <form id="login-form" novalidate>
+                    <!-- Email -->
+                    <div class="field-group" id="field-email">
+                        <label class="field-label" for="email">Email</label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path
+                                        d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+                                    <polyline points="22,6 12,13 2,6" />
+                                </svg>
+                            </span>
+                            <input type="email" id="email" name="email" class="input" placeholder="esempio@email.com"
+                                autocomplete="email" required />
+                        </div>
+                        <span class="field-error" id="email-error"></span>
+                    </div>
+
+                    <!-- Password -->
+                    <div class="field-group" id="field-password">
+                        <label class="field-label" for="password">Password</label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                                    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                                </svg>
+                            </span>
+                            <input type="password" id="password" name="password" class="input"
+                                placeholder="••••••••••••" autocomplete="current-password" required />
+                            <button type="button" id="toggle-password" class="toggle-pass"
+                                aria-label="Mostra/nascondi password">
+                                <svg id="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                                    <circle cx="12" cy="12" r="3" />
+                                </svg>
+                                <svg id="eye-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" style="display:none">
+                                    <path
+                                        d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
+                                    <line x1="1" y1="1" x2="23" y2="23" />
+                                </svg>
+                            </button>
+                        </div>
+                        <span class="field-error" id="password-error"></span>
+                    </div>
+
+                    <!-- Advanced Options (collapsed by default) -->
+                    <details class="advanced-details">
+                        <summary class="advanced-summary">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="3" />
+                                <path
+                                    d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83" />
+                            </svg>
+                            Opzioni avanzate
+                        </summary>
+                        <div class="advanced-body">
+                            <div class="field-row">
+                                <div class="field-group small">
+                                    <label class="field-label" for="brand-id">Brand ID</label>
+                                    <input type="number" id="brand-id" class="input" value="0" min="0" />
+                                </div>
+                                <div class="field-group small">
+                                    <label class="field-label" for="district-id">District ID</label>
+                                    <input type="text" id="district-id" class="input" placeholder="null" />
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <div class="field-group small">
+                                    <label class="field-label" for="provider-name">Provider Name</label>
+                                    <input type="text" id="provider-name" class="input" placeholder="null" />
+                                </div>
+                                <div class="field-group small">
+                                    <label class="field-label" for="provider-id">Provider ID</label>
+                                    <input type="text" id="provider-id" class="input" placeholder="null" />
+                                </div>
+                            </div>
+                        </div>
+                    </details>
+
+                    <button type="submit" id="submit-btn" class="btn-primary">
+                        <span class="btn-text">Accedi &amp; Ottieni Token</span>
+                        <span class="btn-spinner" aria-hidden="true"></span>
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- Result Card -->
+        <section class="result-card" id="result-card" aria-live="polite" hidden>
+            <div class="result-header">
+                <div class="result-status" id="result-status-icon"></div>
+                <div>
+                    <h2 class="result-title" id="result-title"></h2>
+                    <p class="result-subtitle" id="result-subtitle"></p>
+                </div>
+            </div>
+
+            <!-- Token Section -->
+            <div class="token-section" id="token-section" hidden>
+                <div class="token-label">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path
+                            d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4" />
+                    </svg>
+                    Access Token
+                </div>
+                <div class="token-box">
+                    <pre class="token-value" id="token-value"></pre>
+                    <button id="copy-token-btn" class="copy-btn" title="Copia token">
+                        <svg id="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                        </svg>
+                        <svg id="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                            style="display:none">
+                            <polyline points="20 6 9 17 4 12" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Token Type and Expiry -->
+            <div class="meta-row" id="token-meta" hidden>
+                <div class="meta-chip" id="meta-type"></div>
+                <div class="meta-chip" id="meta-expiry"></div>
+            </div>
+
+            <!-- Full Response -->
+            <details class="response-details" id="response-details" hidden>
+                <summary class="response-summary">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="4 17 10 11 4 5" />
+                        <line x1="12" y1="19" x2="20" y2="19" />
+                    </svg>
+                    Risposta completa JSON
+                </summary>
+                <div class="response-body">
+                    <pre id="full-response"></pre>
+                    <button id="copy-response-btn" class="copy-btn copy-response" title="Copia risposta">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                        </svg>
+                    </button>
+                </div>
+            </details>
+
+            <button id="reset-btn" class="btn-secondary">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="1 4 1 10 7 10" />
+                    <path d="M3.51 15a9 9 0 1 0 .49-3.51" />
+                </svg>
+                Nuovo Login
+            </button>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <span>PlanetHack City · Dev Tool</span>
+            <span class="footer-sep">·</span>
+            <span>API v3 · <code>portal.PlanetHackcity.com</code></span>
+        </footer>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
